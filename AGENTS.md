@@ -1,3 +1,7 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 # Model Context Protocol (MCP)
 
 This repository contains the MCP specification, documentation, and blog.
@@ -33,6 +37,10 @@ TypeScript files are the **source of truth** for the protocol schema:
 
 Always regenerate after editing schema files.
 
+Schema versions before `2025-11-25` (legacy) use JSON Schema draft-07 (`definitions`); `2025-11-25` and `draft` are modern and use JSON Schema 2020-12 (`$defs`). The generation script handles the transformation automatically.
+
+`npm run check:schema` validates four things: TypeScript types + lint, generated JSON correctness, every example file in `schema/[version]/examples/` against its schema type (via AJV), and generated MDX correctness.
+
 ## Schema Examples
 
 JSON examples live in `schema/[version]/examples/[TypeName]/`:
@@ -41,9 +49,15 @@ JSON examples live in `schema/[version]/examples/[TypeName]/`:
 - Files validate against their directory's type: `Tool/example-name.json` → Tool schema
 - Referenced in `schema.ts` via `@includeCode` JSDoc tags
 
+## SEPs (Specification Extension Proposals)
+
+SEPs live in `seps/` as individual Markdown files. They are **pull requests**, not issues — file a PR adding `seps/NNNN-slug.md` based on the template `seps/0000-template.md`.
+
+`scripts/render-seps.ts` parses all SEPs, extracts frontmatter metadata (number, title, status, type, authors, sponsor, PR), generates `docs/seps/*.mdx` files and updates `docs/docs.json`. Run `npm run generate:seps` after adding or editing a SEP; `npm run check:seps` verifies the generated output is up-to-date.
+
 ## Agent Skills
 
-When adding a new skill, also add a directory symlink at `docs/.mintlify/skills/<name>` pointing to `../../../plugins/<plugin-name>/skills/<name>` so Mintlify's `.well-known/agent-skills/` and MCP server auto-scan exposes it.
+Skills live in `plugins/<plugin-name>/skills/<name>/` with a `SKILL.md` defining the skill. When adding a new skill, also add a directory symlink at `docs/.mintlify/skills/<name>` pointing to `../../../plugins/<plugin-name>/skills/<name>` so Mintlify's `.well-known/agent-skills/` and MCP server auto-scan exposes it.
 
 ## Useful Commands
 
